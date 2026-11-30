@@ -1,11 +1,82 @@
 # 🎮 Container City: The Cloud Job
 
 Demos para la sesión introductoria de **Azure Container Apps** en **Azure Cloud Labs 2026**.
-Por Rodrigo Liberoff y Celeste Sánchez Fresneda.
+Por Celeste Sánchez Fresneda y Rodrigo Liberoff.
 
 > Llegas a Container City con un único contenedor y una misión: ponerlo en producción.
 > Al terminar el tutorial tienes ingress, autoescalado, revisiones, secretos, observabilidad
 > y comunicación interna, **sin haber administrado Kubernetes**.
+
+📑 **Slides de la sesión:** [Ven a ACA, novato (PDF)](docs/azure-cloud-lab-2026--ven_aca_novato%20-%20v1.0.pptx.pdf)
+
+## 🕶️ Conoce al crew
+
+<!-- markdownlint-disable MD033 -->
+<p align="center">
+  <img src="docs/crew/portada-reparto.png" alt="El reparto de Container City al atardecer en Vice City" width="720">
+</p>
+
+Cada concepto de Azure Container Apps tiene su personaje. Ellos te acompañan durante las misiones: si sabes quién es quién, sabes qué hace la plataforma por ti.
+
+<table>
+  <tr>
+    <td align="center" width="25%">
+      <img src="docs/crew/01%20-%20Mr.%20K/01-mr-k-1-retrato.png" alt="Mr. K" width="110"><br>
+      <b>Mr. K</b><br>
+      <sub>Kubernetes (por debajo)</sub><br>
+      <sub><i>«Yo muevo la ciudad. Tú no me ves.»</i></sub>
+    </td>
+    <td align="center" width="25%">
+      <img src="docs/crew/02%20-%20Envoy/02-envoy-1-retrato.png" alt="Envoy" width="110"><br>
+      <b>Envoy</b><br>
+      <sub><a href="missions/guides/01-get-it-online.md">Ingress y TLS</a></sub><br>
+      <sub><i>«Sin HTTPS no entras.»</i></sub>
+    </td>
+    <td align="center" width="25%">
+      <img src="docs/crew/03%20-%20KEDA/03-keda-1-retrato.png" alt="KEDA" width="110"><br>
+      <b>KEDA</b><br>
+      <sub><a href="missions/guides/03-wanted-keda.md">Escalado por eventos</a></sub><br>
+      <sub><i>«Things are getting busy…»</i></sub>
+    </td>
+    <td align="center" width="25%">
+      <img src="docs/crew/04%20-%20Vault/04-vault-1-retrato.png" alt="Vault" width="110"><br>
+      <b>Vault</b><br>
+      <sub><a href="missions/guides/05-inventory-secrets.md">Secretos y Key Vault</a></sub><br>
+      <sub><i>«Lo que guardo, no lo ve nadie.»</i></sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="25%">
+      <img src="docs/crew/05%20-%20Dispatch/05-dispatch-1-retrato.png" alt="Dispatch" width="110"><br>
+      <b>Dispatch</b><br>
+      <sub><a href="missions/guides/06-call-a-friend.md">Comunicación interna</a></sub><br>
+      <sub><i>«10-4. Sin salir del barrio.»</i></sub>
+    </td>
+    <td align="center" width="25%">
+      <img src="docs/crew/06%20-%20Rev/06-rev-1-retrato.png" alt="Rev" width="110"><br>
+      <b>Rev</b><br>
+      <sub><a href="missions/guides/07-new-vehicle-revisions.md">Revisiones y tráfico</a></sub><br>
+      <sub><i>«Cada cambio, un coche nuevo.»</i></sub>
+    </td>
+    <td align="center" width="25%">
+      <img src="docs/crew/07%20-%20Detective%20Log/07-detective-log-1-retrato.png" alt="Detective Log" width="110"><br>
+      <b>Detective Log</b><br>
+      <sub><a href="missions/guides/08-mission-failed.md">Logs y observabilidad</a></sub><br>
+      <sub><i>«Todo queda escrito.»</i></sub>
+    </td>
+    <td align="center" width="25%">
+      <img src="docs/crew/08%20-%20Cash/08-cash-1-retrato.png" alt="Cash" width="110"><br>
+      <b>Cash</b><br>
+      <sub><a href="#coste">Pago por uso</a></sub><br>
+      <sub><i>«Aquí se paga por segundo.»</i></sub>
+    </td>
+  </tr>
+</table>
+<!-- markdownlint-enable MD033 -->
+
+👉 Fichas completas, escenas de cada personaje y su misión en [`docs/crew/`](docs/crew/) y en el [reparto en PDF](docs/crew/Reparto%20de%20Personajes%20-%20Edici%C3%B3n%20GTA.pdf).
+
+> No confundas al crew (el reparto) con `crew`, la app worker que procesa la cola de golpes.
 
 ## La ciudad
 
