@@ -85,21 +85,21 @@ Cada concepto de Azure Container Apps tiene su personaje. Ellos te acompañan du
                      |
                      │ HTTPS (TLS gratis)
                      |
-             ┌───────▼────────┐    http://dispatch     ┌──────────────┐
-             │  hud           │ ─────────────────────▶ │  dispatch    │
-             │  ingress EXT   │   (ingress interno)    │  ingress INT │
-             │  HTTP scaling  │                        └──────┬───────┘
-             │  revisiones    │                               │ envía trabajos
-             └────────────────┘                        ┌──────▼───────┐
-                                                       │ Service Bus  │
-   Container Apps Environment (Consumption)            │ cola heists  │
-   Log Analytics · ACR · Managed Identity (AcrPull)    └──────┬───────┘
-                                                              │ KEDA azure-servicebus
-                                                       ┌──────▼───────┐
-                                                       │  crew        │
-                                                       │  sin ingress │
-                                                       │  0 → 10 → 0  │
-                                                       └──────────────┘
+             ┌───────▼────────┐    http://dispatch      ┌──────────────┐
+             │  hud           │ ──────────────────────▶ │  dispatch    │
+             │  ingress EXT   │   (ingress interno)     │  ingress INT │
+             │  HTTP scaling  │                         └──────┬───────┘
+             │  revisiones    │                                │ envía trabajos
+             └────────────────┘                         ┌──────▼───────┐
+                                                        │ Service Bus  │
+   Container Apps Environment (Consumption)             │ cola heists  │
+   Log Analytics · ACR · Managed Identity (AcrPull)     └──────┬───────┘
+                                                               │ KEDA  azure-servicebus
+                                                        ┌──────▼───────┐
+                                                        │  crew        │
+                                                        │  sin ingress │
+                                                        │  0 → 10 → 0  │
+                                                        └──────────────┘
 ```
 
 Las tres apps están escritas en **C# con .NET 10** (ASP.NET Core minimal APIs y un worker de consola), **sin paquetes NuGet**: hablan con Service Bus por su API REST con una firma SAS (`ServiceBusRest.cs`). Las imágenes se construyen con un Dockerfile multi-stage y salen en una imagen **chiseled** (sin shell, sin gestor de paquetes y sin root).
