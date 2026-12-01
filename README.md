@@ -86,7 +86,7 @@ Cada concepto de Azure Container Apps tiene su personaje. Ellos te acompañan du
                      │ HTTPS (TLS gratis)
                      |
              ┌───────▼────────┐    http://dispatch      ┌──────────────┐
-             │  hud           │ ───────────────────────▶│  dispatch    │
+             │  hud           │ ───────────────────────►│  dispatch    │
              │  ingress EXT   │   (ingress interno)     │  ingress INT │
              │  HTTP scaling  │                         └──────┬───────┘
              │  revisiones    │                                │ envía trabajos
