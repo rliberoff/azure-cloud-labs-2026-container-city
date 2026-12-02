@@ -532,10 +532,18 @@ ContainerAppConsoleLogs_CL
 
 **Accion del script:** usa este bloque solo si quieres comprobar o restaurar el estado de `dispatch` con Azure CLI.
 
-**Abrir una revision o detener temporalmente `dispatch`:**
+**Detener temporalmente `dispatch`:**
+
+Deshabilita solo el ingress interno; la aplicación y sus réplicas no se eliminan:
 
 ```powershell
-az containerapp revision list -n dispatch -g <resource-group> -o table
+az containerapp ingress disable -n dispatch -g <resource-group>
+```
+
+Puedes comprobar que `dispatch` ya no tiene ingress público ni interno:
+
+```powershell
+az containerapp show -n dispatch -g <resource-group> --query properties.configuration.ingress -o jsonc
 ```
 
 **Pulsar:** `Call a friend`.
@@ -550,7 +558,19 @@ az containerapp revision list -n dispatch -g <resource-group> -o table
 
 > Un servicio interno puede fallar. La aplicacion publica mantiene su interfaz y transforma el error en una respuesta explicita en vez de perder toda la experiencia.
 
-No ejecutes esta parte si no puedes restaurar rapidamente `dispatch`.
+**Restaurar `dispatch`:**
+
+```powershell
+az containerapp ingress enable -n dispatch -g <resource-group> --type internal --target-port 8080 --transport auto
+```
+
+Comprueba el estado y vuelve a pulsar `Call a friend`:
+
+```powershell
+az containerapp show -n dispatch -g <resource-group> --query properties.configuration.ingress -o jsonc
+```
+
+No termina el ensayo hasta confirmar que `dispatch` vuelve a responder.
 
 ---
 
