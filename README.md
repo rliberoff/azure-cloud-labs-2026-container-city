@@ -147,17 +147,17 @@ terraform apply -var build_images=false
 
 ## Las misiones (guion de las demos)
 
-| Slide / momento del juego | Script | Duración |
-| --- | --- | --- |
-| Mission #1 · Get it online | `01-get-it-online.ps1` | 2 min |
-| Need backup · Réplicas | `02-need-backup.ps1` + `tools/radar.ps1 -App hud` | 3 min |
-| Wanted ★★★★★ · KEDA | `03-wanted-keda.ps1` + `tools/radar.ps1 -App crew -ShowQueue` | 4 min |
-| Disappear from the cops · Scale to zero | `04-disappear.ps1` | 2 min |
-| Weapons / Inventory · Secrets | `05-inventory-secrets.ps1` | 2 min |
-| Call a friend · Internal ingress | `06-call-a-friend.ps1` | 2 min |
-| New vehicle unlocked · Revisions | `07-new-vehicle-revisions.ps1` | 4 min |
-| Mission failed · Logs | `08-mission-failed.ps1` | 3 min |
-| Game over | `99-cleanup.ps1` | — |
+| Slide / momento del juego | Script | Duración | Guía |
+| --- | --- | --- | --- |
+| Mission #1 · Get it online | `01-get-it-online.ps1` | 2 min | [Ejecutar y explicar](missions/guides/01-get-it-online.md) |
+| Need backup · Réplicas | `02-need-backup.ps1` + `tools/radar.ps1 -App hud` | 3 min | [Ejecutar y explicar](missions/guides/02-need-backup.md) |
+| Wanted ★★★★★ · KEDA | `03-wanted-keda.ps1` + `tools/radar.ps1 -App crew -ShowQueue` | 4 min | [Ejecutar y explicar](missions/guides/03-wanted-keda.md) |
+| Disappear from the cops · Scale to zero | `04-disappear.ps1` | 2 min | [Ejecutar y explicar](missions/guides/04-disappear.md) |
+| Weapons / Inventory · Secrets | `05-inventory-secrets.ps1` | 2 min | [Ejecutar y explicar](missions/guides/05-inventory-secrets.md) |
+| Call a friend · Internal ingress | `06-call-a-friend.ps1` | 2 min | [Ejecutar y explicar](missions/guides/06-call-a-friend.md) |
+| New vehicle unlocked · Revisions | `07-new-vehicle-revisions.ps1` | 4 min | [Ejecutar y explicar](missions/guides/07-new-vehicle-revisions.md) |
+| Mission failed · Logs | `08-mission-failed.ps1` | 3 min | [Ejecutar y explicar](missions/guides/08-mission-failed.md) |
+| Game over | `99-cleanup.ps1` | — | [Ejecutar y explicar](missions/guides/99-game-over.md) |
 
 **Montaje recomendado en el escenario:** navegador con el HUD a la izquierda, `radar.ps1` a la derecha y la terminal de misiones abajo. El HUD del navegador sube las estrellas con la cola, muestra al NPC **KEDA** ("Things are getting busy…") y el banner **YOU LOST THE COPS** cuando la cola se vacía.
 
@@ -201,28 +201,3 @@ tools/
 ```
 
 `ServiceBusRest.cs` está repetido en `dispatch` y `crew` a propósito: cada carpeta es el contexto de build de `az acr build` y tiene que ser autosuficiente. La cadena SAS de Service Bus se almacena en Key Vault y `dispatch`/`crew` la reciben mediante una referencia de secreto y una identidad gestionada asignada por usuario. En una evolución a producción puedes reemplazar esta cadena por RBAC de Service Bus mediante identidad gestionada.
-
-## Qué está validado y qué no
-
-- ✅ Las tres apps compilan con .NET 10 sin warnings (`TreatWarningsAsErrors`) y se han probado en local: HUD + Dispatch en modo simulado, error 502 si Dispatch no responde, `CRASH_ON_START`, y Crew sin secreto
-- ✅ `ServiceBusRest` probado contra un Service Bus simulado que valida la firma SAS: envío por lotes, contador de la cola, recepción peek-lock y completado
-- ✅ `tools/traffic-jam.cs` probado (`jam` y `census`)
-- ⚠️ No se ha construido ninguna imagen Docker (no había Docker ni acceso a `mcr.microsoft.com` en el entorno donde se escribió)
-- ✅ Sintaxis HCL comprobada con un parser
-- ⚠️ No se ha ejecutado `terraform validate`/`apply` contra Azure ni los `.ps1` en PowerShell: **haz un `terraform apply` completo y un ensayo de todas las misiones antes del evento**
-
-## Guías de las misiones
-
-Guías para ejecutar, observar y explicar cada parte del escenario:
-
-| Misión | Guía |
-| --- | --- |
-| Mission #1 · Get it online | [Ejecutar y explicar](missions/guides/01-get-it-online.md) |
-| Mission #2 · Need backup | [Ejecutar y explicar](missions/guides/02-need-backup.md) |
-| Mission #3 · Wanted ★★★★★ · KEDA | [Ejecutar y explicar](missions/guides/03-wanted-keda.md) |
-| Mission #4 · Disappear from the cops | [Ejecutar y explicar](missions/guides/04-disappear.md) |
-| Mission #5 · Weapons / Inventory · Secrets | [Ejecutar y explicar](missions/guides/05-inventory-secrets.md) |
-| Mission #6 · Call a friend | [Ejecutar y explicar](missions/guides/06-call-a-friend.md) |
-| Mission #7 · New vehicle unlocked · Revisions | [Ejecutar y explicar](missions/guides/07-new-vehicle-revisions.md) |
-| Mission #8 · Mission failed · Logs | [Ejecutar y explicar](missions/guides/08-mission-failed.md) |
-| Game over · Cleanup | [Ejecutar y explicar](missions/guides/99-game-over.md) |
