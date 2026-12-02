@@ -87,7 +87,11 @@ resource "azurerm_container_app" "hud" {
   # The missions change revisions, env vars and traffic with the az CLI live on stage.
   # Terraform builds the city; it does not fight the players afterwards.
   lifecycle {
-    ignore_changes = [template, ingress[0].traffic_weight]
+    ignore_changes = [
+      template[0].revision_suffix,
+      template[0].container[0].env,
+      ingress[0].traffic_weight,
+    ]
   }
 
   depends_on = [terraform_data.build, time_sleep.rbac]

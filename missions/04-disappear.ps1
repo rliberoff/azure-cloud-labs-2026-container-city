@@ -7,9 +7,10 @@ Exec { az containerapp show -n crew -g $RG --query "{min:properties.template.sca
 
 Write-Host "`nEsperando a que la crew desaparezca..." -ForegroundColor Yellow
 do {
-    $n = [int](az containerapp replica list -n crew -g $RG --query "length(@)" -o tsv)
+    $replicas = & az containerapp replica list -n crew -g $RG --output json 2>$null | ConvertFrom-Json
+    $n = @($replicas).Count
     Write-Host ("  {0:HH:mm:ss}  crew replicas: {1}" -f (Get-Date), $n)
     if ($n -gt 0) { Start-Sleep -Seconds 10 }
 } while ($n -gt 0)
 
-Write-Host "`n   >>> YOU LOST THE TRAFFIC <<<   " -ForegroundColor Black -BackgroundColor Yellow
+Write-Host "`n   >>> YOU LOST THE COPS <<<   " -ForegroundColor Black -BackgroundColor Yellow

@@ -20,6 +20,36 @@ var dispatchUrl = Env("DISPATCH_URL", "http://dispatch").TrimEnd('/');
 var vehicle = Env("VEHICLE", "Sedán gris de alquiler");
 var theme = Env("THEME", "night");
 
+const string SwaggerUiHtml = """
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Container City HUD - Swagger UI</title>
+  <link rel="stylesheet" href="https://unpkg.com/swagger-ui-dist@5/swagger-ui.css">
+  <style>
+    body { margin: 0; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <div id="swagger-ui"></div>
+  <script src="https://unpkg.com/swagger-ui-dist@5/swagger-ui-bundle.js"></script>
+  <script>
+    window.onload = () => {
+      window.ui = SwaggerUIBundle({
+        url: '/swagger/v1/swagger.json',
+        dom_id: '#swagger-ui',
+        deepLinking: true,
+        presets: [SwaggerUIBundle.presets.apis, SwaggerUIBundle.SwaggerUIStandalonePreset],
+        layout: 'BaseLayout'
+      });
+    };
+  </script>
+</body>
+</html>
+""";
+
 if (string.Equals(Env("CRASH_ON_START", ""), "true", StringComparison.OrdinalIgnoreCase))
 {
     Console.WriteLine("WASTED: CRASH_ON_START=true -> this revision refuses to start.");
@@ -61,10 +91,106 @@ app.MapGet("/api/call-a-friend", async (IHttpClientFactory http, CancellationTok
 app.MapPost("/api/heist", (int? count, IHttpClientFactory http, CancellationToken ct) =>
     CallDispatch(http, HttpMethod.Post, $"heist?count={Math.Clamp(count ?? 300, 1, 1000)}", ct));
 
+app.MapGet("/swagger/v1/swagger.json", () => Results.Json(CreateOpenApiDocument(), statusCode: 200));
+
+app.MapGet("/swagger", () => Results.Text(SwaggerUiHtml, "text/html; charset=utf-8"));
+
 app.Run();
 return 0;
 
 // --------------------------------------------------------------------------------- helpers
+static object CreateOpenApiDocument() => new
+{
+    openapi = "3.0.1",
+    info = new
+    {
+        title = "Container City HUD API",
+        version = "v1",
+        description = "Public API exposed by the HUD application."
+    },
+    servers = new[] { new { url = "/" } },
+    paths = new Dictionary<string, object>
+    {
+        ["/healthz"] = new
+        {
+            get = new
+            {
+                summary = "Check application health",
+                responses = Responses("Health status")
+            }
+        },
+        ["/api/whoami"] = new
+        {
+            get = new
+            {
+                summary = "Identify the app, revision, replica and theme",
+                responses = Responses("Application identity")
+            }
+        },
+        ["/api/traffic"] = new
+        {
+            get = new
+            {
+                summary = "Generate controlled HTTP load",
+                parameters = new[]
+                {
+                    QueryParameter("ms", "integer", "Delay in milliseconds, from 0 to 5000.", false)
+                },
+                responses = Responses("Traffic response")
+            }
+        },
+        ["/api/status"] = new
+        {
+            get = new
+            {
+                summary = "Get Service Bus queue status",
+                responses = Responses("Wanted level and queue state")
+            }
+        },
+        ["/api/call-a-friend"] = new
+        {
+            get = new
+            {
+                summary = "Call the internal dispatch application",
+                responses = Responses("Dispatch response or 502 if dispatch is unavailable")
+            }
+        },
+        ["/api/heist"] = new
+        {
+            post = new
+            {
+                summary = "Create jobs in the Service Bus queue",
+                parameters = new[]
+                {
+                    QueryParameter("count", "integer", "Number of jobs, from 1 to 1000.", false)
+                },
+                responses = Responses("Heist creation response")
+            }
+        }
+    }
+};
+
+static object QueryParameter(string name, string type, string description, bool required) => new
+{
+    name,
+    @in = "query",
+    required,
+    description,
+    schema = new { type }
+};
+
+static Dictionary<string, object> Responses(string successDescription) => new()
+{
+    ["200"] = new
+    {
+        description = successDescription,
+        content = new Dictionary<string, object>
+        {
+            ["application/json"] = new { schema = new { type = "object" } }
+        }
+    }
+};
+
 static async Task<IResult> CallDispatch(IHttpClientFactory http, HttpMethod method, string path, CancellationToken ct)
 {
     var (body, error) = await Dispatch(http, method, path, ct);

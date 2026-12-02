@@ -427,6 +427,30 @@ pwsh missions/07-new-vehicle-revisions.ps1
 - El reparto 90/10 envia una fraccion a la revision nueva.
 - El reparto 100/0 promociona `v2`.
 
+**Probar la revision green con 0% de trafico publico:**
+
+Antes del reparto 90/10, abre la URL privada con el Swagger de la revision:
+
+```powershell
+$domain = terraform -chdir=infra output -raw environment_domain
+Start-Process "https://hud---green.$domain/swagger"
+```
+
+URL del despliegue actual:
+
+```text
+https://hud---green.purplecoast-bb13c825.spaincentral.azurecontainerapps.io/swagger
+```
+
+Comprueba tambien los metadatos:
+
+```powershell
+Invoke-RestMethod "https://hud---green.purplecoast-bb13c825.spaincentral.azurecontainerapps.io/api/whoami" |
+    Format-List
+```
+
+Debe responder `hud--v2`, `Infernus rosa` y `sunset`. Esta prueba privada no modifica el porcentaje de trafico publico.
+
 **Pulsar en el navegador:** si el navegador sigue abierto, recargarlo despues de cada reparto y observar:
 
 - El nombre del vehiculo cambia.

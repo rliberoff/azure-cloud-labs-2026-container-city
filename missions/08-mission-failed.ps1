@@ -24,4 +24,3 @@ Pause-Stage 'ENTER para retirar la revisión rota'
 Exec { az containerapp revision deactivate -n hud -g $RG --revision hud--busted -o none }
 Exec { az containerapp revision list -n hud -g $RG --query "[].{revision:name, active:properties.active, traffic:properties.trafficWeight}" -o table }
 
-Write-Host "`nBonus (Ignite 2026, preview): portal -> container app -> 'Debug with Azure SRE Agent'" -ForegroundColor Magenta
