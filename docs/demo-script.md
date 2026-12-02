@@ -4,22 +4,56 @@ Documento de presentacion para ejecutar y explicar cada parte de Container City 
 
 ## Preparacion antes de comenzar
 
-1. Desplegar y probar toda la infraestructura.
+1. Situarse en la raíz del repositorio y desplegar la infraestructura:
 
-```powershell
-az login
-pwsh missions/00-prereqs.ps1
-cd infra
-terraform init
-terraform apply
-terraform output hud_url
-```
+   ```powershell
+   cd f:\repos\personal\azure-cloud-labs-2026-container-city
+   az login
+   pwsh missions/00-prereqs.ps1
+   cd infra
+   terraform init
+   terraform apply
+   cd ..
+   ```
 
-1. Abrir el HUD en el navegador.
-2. Abrir una terminal para el radar de `hud`.
-3. Abrir una segunda terminal para los scripts de misiones.
-4. Abrir una tercera terminal para el radar de `crew` durante la mission KEDA.
-5. Mantener disponible Log stream o el portal de Azure para la observabilidad.
+2. Obtener la URL del HUD y abrirla en el navegador:
+
+   ```powershell
+   terraform -chdir=infra output -raw hud_url
+   ```
+
+   Copia la salida y abre la URL con HTTPS en el navegador.
+
+3. Abrir una terminal para el radar de `hud`:
+
+   ```powershell
+   cd f:\repos\personal\azure-cloud-labs-2026-container-city
+   pwsh tools/radar.ps1 -App hud
+   ```
+
+4. Abrir una segunda terminal para los scripts de misiones:
+
+   ```powershell
+   cd f:\repos\personal\azure-cloud-labs-2026-container-city
+   pwsh
+   ```
+
+   Desde esta terminal ejecuta los scripts `pwsh missions/<mission>.ps1`.
+
+5. Abrir una tercera terminal para el radar de `crew` durante la misión KEDA:
+
+   ```powershell
+   cd f:\repos\personal\azure-cloud-labs-2026-container-city
+   pwsh tools/radar.ps1 -App crew -ShowQueue
+   ```
+
+6. Abrir Log stream o el portal de Azure para la observabilidad:
+
+   ```powershell
+   az containerapp logs show -n hud -g <resource-group> --type console --tail 20 --format text
+   ```
+
+   Usa Log stream en el portal durante la misión de logs si la terminal no muestra datos todavía.
 
 Distribucion recomendada:
 
@@ -27,6 +61,15 @@ Distribucion recomendada:
 - Radar: derecha.
 - Scripts y CLI: parte inferior.
 - HUD de VS Code: solamente si necesitas navegar el codigo.
+
+### Cuando usar el navegador, los scripts y la observacion
+
+- **Navegador / HUD:** genera acciones de usuario con los botones y muestra el estado visual. Sirve para observar el recorrido desde el lado del usuario.
+- **Script de misión:** ejecuta o modifica Azure, genera carga y automatiza comprobaciones. Utiliza `pwsh missions/<misión>.ps1` cuando la acción técnica debe mostrarse paso a paso.
+- **Radar / Azure CLI:** observa replicas, mensajes activos, trafico, secretos y revisiones sin cambiar la experiencia del usuario.
+- **Portal / Log stream:** amplía la observabilidad cuando el navegador o la terminal no muestran suficientes detalles de logs y estados.
+
+Regla practica: usa el navegador para iniciar acciones que tenga el usuario final; usa el script para preparar, desplegar o diagnosticar Azure; usa el radar y la CLI para observar el efecto.
 
 Estado inicial recomendado:
 
@@ -91,6 +134,8 @@ pwsh missions/01-get-it-online.ps1
 
 **Accion:** abrir el radar y generar carga HTTP.
 
+**Accion del script:** el script genera carga contra `/api/traffic`; no uses ni pulses botones del navegador en este acto.
+
 **Terminal 1:**
 
 ```powershell
@@ -130,7 +175,7 @@ pwsh missions/02-need-backup.ps1
 
 **Duracion:** 1 minuto
 
-**Accion:** pulsar `Small job ×50` en el navegador.
+**Accion del navegador:** pulsar `Small job ×50`. No necesitas ejecutar un script de misión en este acto.
 
 **Decir justo antes:**
 
@@ -168,7 +213,9 @@ BOTON
 
 **Duracion:** 2 minutos
 
-**Accion:** pulsar `Call a friend`.
+**Accion del navegador:** pulsar `Call a friend` para probar la comunicacion desde el HUD.
+
+**Accion del script:** ejecuta la misión despues del boton para comparar el acceso publico fallido de `dispatch` con la llamada interna desde `hud`.
 
 **Decir antes:**
 
@@ -207,7 +254,12 @@ pwsh missions/06-call-a-friend.ps1
 
 **Duracion:** 4 minutos
 
-**Accion:** preparar el radar de cola y pulsar el boton grande.
+**Accion:** preparar el radar de cola y generar una carga visible para KEDA.
+
+Puedes elegir una sola forma de producir los 300 trabajos:
+
+- **Navegador:** pulsa `Start heist ×300`.
+- **Script:** ejecuta `missions/03-wanted-keda.ps1`.
 
 **Terminal 1:**
 
@@ -268,7 +320,9 @@ az containerapp logs show -n crew -g <resource-group> --type console --tail 20 -
 
 **Duracion:** 2 minutos
 
-**Accion:** dejar consumir la cola y ejecutar la mission de desaparicion.
+**Accion del script:** observa la cola y espera hasta que `crew` llegue a cero replicas.
+
+**Observar en el navegador:** el HUD muestra `YOU LOST THE COPS` cuando la cola se vacia.
 
 **Ejecutar:**
 
@@ -306,7 +360,9 @@ az containerapp replica list -n crew -g <resource-group> -o table
 
 **Duracion:** 2 minutos
 
-**Accion:** explicar secretos sin mostrar valores.
+**Accion del script:** muestra en la terminal los nombres de secretos, variables y reglas sin revelar valores.
+
+**Accion del navegador:** no es necesaria; este acto es principalmente de configuracion y observacion tecnica.
 
 **Ejecutar:**
 
@@ -349,7 +405,9 @@ az keyvault secret show --name servicebus-connection --vault-name <key-vault-nam
 
 **Duracion:** 4 minutos
 
-**Accion:** crear una nueva revision y observar la distribucion del trafico.
+**Accion del script:** crea la revision nueva, configura el label y cambia el reparto de trafico.
+
+**Accion del navegador:** recarga el HUD despues de cada cambio para observar visualmente el vehículo, el tema y la revisión atendida.
 
 **Ejecutar:**
 
@@ -394,7 +452,9 @@ az containerapp revision list -n hud -g <resource-group> --query "[].{revision:n
 
 **Duracion:** 3 minutos
 
-**Accion:** crear una revision que falla al arrancar.
+**Accion del script:** crea la revision fallida, consulta su estado y recopila logs y datos de observabilidad.
+
+**Accion del navegador:** no navegues a `hud--busted`; conserva el acceso a `hud--v2` y observa que el usuario publico no queda afectado.
 
 **Ejecutar:**
 
@@ -444,6 +504,10 @@ ContainerAppConsoleLogs_CL
 
 **Accion:** solo si necesitas extender la demo de errores.
 
+**Accion del navegador:** pulsa `Call a friend` para provocar y observar el error HTTP 502.
+
+**Accion del script:** usa este bloque solo si quieres comprobar o restaurar el estado de `dispatch` con Azure CLI.
+
 **Abrir una revision o detener temporalmente `dispatch`:**
 
 ```powershell
@@ -492,6 +556,8 @@ Solo ejecutar al final del ensayo o evento.
 ---
 
 ## Respaldo offline
+
+**Accion local:** inicia `dispatch` y `hud` sin Azure para ensayar la narracion y el recorrido visual del navegador.
 
 Si Azure o la conexion no estan disponibles:
 

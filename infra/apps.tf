@@ -1,5 +1,5 @@
 ############################################################
-#  THE CREW — three container apps
+#  THE CITY — three container apps
 #   hud       external ingress · HTTP scaling · Multiple revisions
 #   dispatch  internal ingress (service-to-service)
 #   crew      no ingress · KEDA azure-servicebus · scale to zero
@@ -41,9 +41,11 @@ resource "azurerm_container_app" "hud" {
   }
 
   template {
-    min_replicas    = 1 # always warm for the demo (set 0 to see HTTP scale to zero)
-    max_replicas    = 10
-    revision_suffix = "v1"
+    min_replicas                = 1 # always warm for the demo (set 0 to see HTTP scale to zero)
+    max_replicas                = 10
+    revision_suffix             = "v1"
+    polling_interval_in_seconds = 10
+    cooldown_period_in_seconds  = 30
 
     http_scale_rule {
       name                = "traffic-jam"
