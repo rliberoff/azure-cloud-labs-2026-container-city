@@ -5,29 +5,26 @@ Esta guía explica qué hacen las tres aplicaciones desplegadas en Azure Contain
 ## Arquitectura visible
 
 ```text
-Usuario / navegador
-        |
-        | HTTPS
-        v
-+-------------------+
-| hud               |  ingress externo
-| interfaz del demo |
-+---------+---------+
-          |
-          | http://dispatch
-          | ingress interno
-          v
-+-------------------+
-| dispatch         |
-| API y cola       |
-+---------+---------+
-          |
-          | Azure Service Bus
-          v
-+-------------------+
-| crew             |
-| workers sin HTTP |
-+-------------------+
+             Usuario / Navegador
+                     |
+                     │ HTTPS
+                     |
+             ┌───────▼────────┐    http://dispatch      ┌──────────────┐
+             │  hud           │ ───────────────────────►│  dispatch    │
+             │  interfaz demo │   (ingress interno)     │  API y cola  │
+             │  ingress EXT   │                         └──────┬───────┘
+             └────────────────┘                                │ envía trabajos
+                                                        ┌──────▼───────┐
+                                                        │  Service Bus │
+                                                        │  cola heists │
+                                                        └──────┬───────┘
+                                                               │ KEDA  azure-servicebus
+                                                        ┌──────▼───────┐
+                                                        │  crew        │
+                                                        │  worker      │
+                                                        │  sin ingress │
+                                                        │  0 → 10 → 0  │
+                                                        └──────────────┘
 ```
 
 - `hud` recibe al usuario por Internet y muestra el estado del escenario.

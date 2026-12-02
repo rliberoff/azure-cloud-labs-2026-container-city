@@ -110,6 +110,8 @@ Las tres apps están escritas en **C# con .NET 10** (ASP.NET Core minimal APIs y
 | `dispatch` | Service-to-service, ingress **interno**, secretos | `external_enabled = false`, se llama como `http://dispatch` |
 | `crew` | KEDA, scale to zero, secretos en reglas de escalado | `azure-servicebus`, `messageCount = 10`, min 0 / max 10, cooldown 60 s |
 
+Tienes aquí la [guía técnica detallada de cada una delas aplicaciones](docs/demo-applications.md).
+
 ## Requisitos
 
 - Suscripción de Azure con permisos de Owner (o Contributor + User Access Administrator, por el `AcrPull`)
